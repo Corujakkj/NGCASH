@@ -1,0 +1,1998 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>NG.CASH — App Pix</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%;background:#000;color:#111;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+body{display:flex;justify-content:center;align-items:flex-start;min-height:100dvh;background:#000}
+
+.app-shell{width:100%;max-width:430px;min-height:100dvh;background:#000;position:relative;overflow-x:hidden}
+.screen{display:none;min-height:100dvh;padding-bottom:108px}
+
+/* BUG 1 FIX: .screen.active → display:block para telas normais */
+.screen.active{display:block}
+/* BUG 1 FIX: home-screen precisa de flex — especificidade igual, declarado depois ganha */
+.home-screen.active{display:flex}
+
+/* TELA 1: INÍCIO */
+.home-screen{
+  background:#000;
+  color:#fff;
+  height:100dvh;
+  min-height:unset;
+  padding-bottom:0 !important;
+  display:flex;
+  flex-direction:column;
+  position:relative;
+  overflow:hidden;
+}
+
+/* topo com avatar + notif */
+.top-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:52px 18px 0;
+  position:relative;
+  z-index:10
+}
+.top-left{display:flex;align-items:center;gap:10px}
+.avatar{
+  width:38px;height:38px;border-radius:50%;
+  background:#222;
+  border:2px solid #333;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:14px;color:#fff;
+  cursor:pointer;overflow:hidden;position:relative;flex-shrink:0
+}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;position:absolute;inset:0}
+.hello-name{
+  font-size:14px;font-weight:700;color:#fff;
+  outline:none;border-bottom:1px dashed rgba(255,255,255,.3);min-width:4px
+}
+.hello-sub{font-size:11px;color:#888;margin-bottom:2px}
+.top-right{display:flex;align-items:center;gap:10px}
+.icon-btn{
+  width:38px;height:38px;border-radius:50%;
+  background:rgba(255,255,255,.08);
+  border:0;color:#fff;font-size:16px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer
+}
+
+/* arte central P&B + logo */
+.home-art{
+  flex:1;
+  min-height:0;
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden
+}
+.home-art-bg{
+  position:absolute;inset:0;
+  width:100%;height:100%
+}
+.home-logo-center{
+  position:relative;z-index:2;
+  display:flex;flex-direction:column;align-items:center;gap:0
+}
+
+/* ícones laterais direita */
+.side-actions{
+  position:absolute;
+  right:14px;
+  top:50%;
+  transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:10px;
+  z-index:10
+}
+.side-btn{
+  width:46px;height:46px;border-radius:14px;
+  background:rgba(20,20,20,.85);
+  border:1px solid rgba(255,255,255,.1);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;cursor:pointer;color:#fff;
+  backdrop-filter:blur(6px);
+  /* BUG 4 FIX: position:relative para o badge CDI posicionar corretamente */
+  position:relative
+}
+/* BUG 4 FIX: .cdi-tag agora é filho do .side-btn via HTML */
+.cdi-tag{
+  position:absolute;top:-6px;right:-2px;
+  background:#a855f7;color:#fff;
+  font-size:8px;font-weight:800;
+  padding:1px 4px;border-radius:4px;letter-spacing:.4px
+}
+.side-btn-wrap{position:relative}
+
+/* card saldo branco */
+.balance-card{
+  background:#fff;
+  border-radius:24px 24px 0 0;
+  padding:22px 22px 0;
+  color:#111;
+  position:relative;
+  z-index:10;
+  margin:0
+}
+.balance-top{
+  font-size:13px;color:#888;text-align:center;margin-bottom:6px;font-weight:500
+}
+.balance-row{
+  display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:16px
+}
+.balance-prefix{font-size:16px;font-weight:600;color:#888}
+.balance-val{
+  font-size:38px;font-weight:800;letter-spacing:-.5px;color:#111;
+  border:none;background:transparent;outline:none;
+  width:auto;max-width:220px;text-align:center
+}
+.eye-btn{
+  background:none;border:0;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  color:#aaa;font-size:20px;padding:4px
+}
+
+/* botão enviar pix rodapé */
+.pix-footer{
+  background:#fff;
+  padding:16px 22px 24px;
+  display:flex;flex-direction:column;align-items:center;gap:14px
+}
+.ver-extrato-btn{
+  border:0;background:none;
+  color:#7c3aed;font-size:14px;font-weight:700;
+  cursor:pointer;padding:4px 16px;
+  border-radius:999px;
+  background:rgba(124,58,237,.08)
+}
+.pix-footer-btn{
+  width:100%;border:0;border-radius:16px;
+  padding:16px;
+  background:#111;color:#fff;
+  font-size:15px;font-weight:800;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:10px
+}
+.pix-footer-label{
+  font-size:13px;font-weight:700;color:#aaa;
+  text-align:center;letter-spacing:.3px
+}
+
+/* TELA 2: FORMULÁRIO FAZER PIX — tela inteira slide-up igual ao extrato */
+.form-screen{
+  background:#f4f5f7;color:#111;padding:0 0 112px;
+  position:fixed;
+  inset:0;
+  z-index:25;
+  transform:translateY(100%);
+  transition:transform .32s cubic-bezier(.4,0,.2,1);
+  overflow-y:auto;
+  max-width:430px;
+  margin:0 auto;
+  visibility:hidden
+}
+.form-screen.active{
+  transform:translateY(0);
+  visibility:visible
+}
+.form-header{background:#fff;padding:16px 18px;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10}
+.back-btn{width:36px;height:36px;border-radius:10px;border:1px solid #e5e7eb;background:#f9fafb;color:#111;font-size:18px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.form-header h1{font-size:17px;margin:0;font-weight:800}
+.form-body{padding:16px}
+.card-box{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.card-box h2{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:#6b7280;margin:0 0 12px}
+.field{margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+.field-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.field label{font-size:12px;font-weight:600;color:#374151}
+.mini-action{background:#eef2ff;color:#1d4ed8;border:0;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer}
+input.ctrl{width:100%;padding:11px 12px;border:1px solid #d1d5db;border-radius:10px;font-size:14px;color:#111;background:#fff;-webkit-appearance:none}
+input.ctrl:focus{outline:2px solid #111;border-color:#111}
+.amount-input{font-size:22px !important;font-weight:800 !important}
+.chips{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.chip{border:1px solid #d1d5db;background:#f9fafb;color:#111;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.submit-pix-btn{width:100%;border:0;border-radius:14px;padding:15px;background:#111;color:#fff;font-size:15px;font-weight:800;cursor:pointer;margin-top:6px}
+
+/* CONTATOS SALVOS */
+.save-contact-btn{
+  width:100%;border:0;border-radius:14px;padding:13px;
+  background:rgba(124,58,237,.10);color:#7c3aed;
+  font-size:14px;font-weight:800;cursor:pointer;margin-top:8px;
+  display:flex;align-items:center;justify-content:center;gap:7px
+}
+.save-contact-btn:active{background:rgba(124,58,237,.18)}
+.contacts-panel{margin-bottom:14px}
+.contacts-panel h2{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:#6b7280;margin:0 0 10px}
+.contact-list{display:flex;flex-direction:column;gap:7px}
+.contact-card{
+  background:#fff;border-radius:12px;border:1.5px solid #e5e7eb;
+  padding:11px 12px;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  transition:border-color .15s
+}
+.contact-card:active{border-color:#7c3aed;background:#faf5ff}
+.contact-info{flex:1;min-width:0}
+.contact-name{font-size:14px;font-weight:800;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.contact-sub{font-size:12px;color:#6b7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.contact-del{
+  background:none;border:0;color:#d1d5db;font-size:18px;
+  cursor:pointer;padding:2px 4px;line-height:1;flex-shrink:0
+}
+.contact-del:active{color:#ef4444}
+.contacts-empty{font-size:13px;color:#9ca3af;text-align:center;padding:8px 0}
+
+/* TRANSIÇÃO ENVIANDO PIX */
+.sending-overlay{display:none;position:fixed;inset:0;background:rgba(9,7,12,.94);color:#fff;z-index:50;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px}
+.sending-overlay.show{display:flex}
+.spinner{width:44px;height:44px;border:4px solid rgba(255,255,255,.18);border-top-color:#ec4899;border-right-color:#10b981;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* TELA 3: COMPROVANTE */
+.receipt-screen{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:20;
+ background:#000;
+ overflow-y:auto;
+ overflow-x:hidden;
+ -webkit-overflow-scrolling:touch
+}
+/* BUG 2 FIX: usar apenas classe, sem inline style */
+.receipt-screen.active{display:block}
+
+.receipt-nav{
+ position:fixed;
+ top:14px;
+ left:14px;
+ z-index:30
+}
+.receipt-back{
+ width:36px;height:36px;
+ border-radius:10px;
+ border:1px solid rgba(0,0,0,.14);
+ background:rgba(255,255,255,.88);
+ backdrop-filter:blur(8px);
+ color:#111;
+ font-size:20px;font-weight:700;
+ cursor:pointer;
+ display:flex;align-items:center;justify-content:center;
+ line-height:1
+}
+.receipt-back:active{background:rgba(0,0,0,.08)}
+
+.receipt{
+ width:calc(100% - 12px);
+ max-width:430px;
+ min-height:calc(100dvh - 12px);
+ background:#f4f4f4;
+ color:#111;
+ position:relative;
+ overflow:hidden;
+ display:flex;
+ flex-direction:column;
+ justify-content:space-between;
+ padding-bottom:112px;
+ margin:6px auto;
+ border-radius:14px;
+ box-shadow:0 0 0 1px rgba(255,255,255,.06),0 4px 24px rgba(0,0,0,.8)
+}
+
+/* Palco isolado para captura perfeita do comprovante inteiro */
+.pdf-stage{
+ position:fixed;
+ left:-9999px;
+ top:0;
+ width:380px;
+ height:auto;
+ background:#ffffff;
+ z-index:-1;
+ pointer-events:none
+}
+.pdf-stage .receipt{
+ width:100%;
+ height:auto;
+ min-height:unset;
+ max-width:100%;
+ margin:0 !important;
+ box-shadow:none !important;
+ border-radius:0 !important;
+ overflow:visible !important;
+}
+
+.receipt-top{padding:30px 24px 20px;background:#fff}
+.ng-logo-wrap{display:flex;justify-content:center;margin-bottom:22px}
+
+.pix-card{
+ border-radius:24px;
+ background:#050407;
+ color:#fff;
+ text-align:center;
+ padding:28px 18px 30px;
+ position:relative;
+ overflow:hidden;
+ min-height:244px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center
+}
+.pix-card-art{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ pointer-events:none
+}
+.pix-card > *:not(.pix-card-art){position:relative;z-index:2}
+
+.confirmed-pill{
+ display:inline-flex;
+ align-items:center;
+ gap:7px;
+ font-size:13.5px;
+ font-weight:600;
+ color:#f3f4f6;
+ margin-bottom:14px
+}
+.check-circle{
+ width:18px;
+ height:18px;
+ border-radius:50%;
+ background:#fff;
+ color:#0b070e;
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ font-size:11px;
+ font-weight:900;
+ line-height:1
+}
+.pix-amount{
+ font-size:40px;
+ font-weight:800;
+ letter-spacing:-.6px;
+ line-height:1.12;
+ color:#fff;
+ margin:0 0 12px
+}
+.pix-date{
+ font-size:13px;
+ color:#e5e7eb;
+ font-weight:500
+}
+
+.receipt-sections{padding:0 24px 24px;background:#fff}
+.r-block{margin-top:32px}
+.r-block:first-child{margin-top:28px}
+.r-block h3{
+ font-size:16px;
+ font-weight:700;
+ color:#111;
+ margin:0 0 10px;
+ letter-spacing:-.2px;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif
+}
+.r-block + .r-block{margin-top:36px}
+.r-row{
+ display:flex;
+ justify-content:space-between;
+ align-items:flex-start;
+ gap:16px;
+ padding:16px 0;
+ border-bottom:1px solid #e5e5e5;
+ font-size:14px;
+ line-height:1.4
+}
+.r-row:last-child{border-bottom:0}
+.r-key{color:#9ca3af;flex:0 0 100px;font-weight:400;font-size:13.5px}
+.r-val{color:#262626;font-weight:500;text-align:right;flex:1;overflow-wrap:anywhere;font-size:14px}
+
+.sawtooth{
+ width:100%;
+ height:12px;
+ display:block;
+ background:
+  linear-gradient(-45deg,#f4f4f4 6px,transparent 0) 0 6px,
+  linear-gradient(45deg,#f4f4f4 6px,transparent 0) 0 6px;
+ background-color:#ffffff;
+ background-position:top left;
+ background-size:12px 12px;
+ background-repeat:repeat-x
+}
+
+.receipt-footer{
+ background:#f4f4f4;
+ padding:18px 24px 22px;
+ font-size:12.5px;
+ line-height:1.45;
+ color:#374151
+}
+.tid-label{font-size:13px;font-weight:800;color:#111;margin-bottom:6px}
+.tid-code{font-size:12.5px;font-weight:600;color:#1f2937;word-break:break-all;margin-bottom:10px}
+.help-note{font-size:11.5px;color:#6b7280;line-height:1.45}
+
+/* BARRA SUPERIOR DO COMPROVANTE */
+.receipt-topbar{
+ position:fixed;
+ top:0;left:0;right:0;
+ z-index:40;
+ display:none;
+ align-items:center;
+ justify-content:space-between;
+ padding:10px 14px;
+ background:rgba(255,255,255,.92);
+ backdrop-filter:blur(12px);
+ -webkit-backdrop-filter:blur(12px);
+ border-bottom:1px solid rgba(0,0,0,.08);
+ gap:8px
+}
+.receipt-topbar.visible{display:flex}
+.receipt-topbar .receipt-back{flex-shrink:0}
+.topbar-actions{
+ display:flex;
+ gap:8px;
+ align-items:center
+}
+.f-btn{
+ border:0;
+ border-radius:10px;
+ padding:8px 14px;
+ font-size:12px;
+ font-weight:700;
+ cursor:pointer;
+ color:#fff;
+ background:#18181b;
+ white-space:nowrap;
+ display:flex;
+ align-items:center;
+ gap:5px
+}
+.f-btn.photo{background:#ec4899}
+.f-btn.primary{background:#18181b}
+.f-btn:disabled{opacity:.55;cursor:wait}
+
+/* empurra o conteúdo do comprovante para baixo da topbar */
+.receipt-screen .receipt{padding-top:62px}
+/* topbar fica sobre o fundo preto, não sobre o card branco */
+.receipt-topbar{border-radius:0}
+
+/* BARRA INFERIOR — VER COMPROVANTE */
+.preview-bar{
+ position:fixed;
+ bottom:0;left:0;right:0;
+ z-index:41;
+ display:none;
+ padding:12px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+ background:linear-gradient(to top, #f4f4f4 72%, rgba(244,244,244,0));
+ max-width:430px;
+ margin:0 auto;
+}
+.preview-bar.visible{display:block}
+.preview-bar-btn{
+ width:100%;
+ border:1.5px solid #111111;
+ border-radius:28px;
+ padding:14px 20px;
+ background:#ffffff;
+ color:#111111;
+ font-size:15px;
+ font-weight:700;
+ letter-spacing:-.2px;
+ cursor:pointer;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:8px;
+ box-shadow:0 2px 10px rgba(0,0,0,.06);
+ transition:transform .12s ease, background .12s ease
+}
+.preview-bar-btn:active{
+ transform:scale(.99);
+ background:#f9fafb
+}
+
+/* OVERLAY FULL-SCREEN DA IMAGEM GERADA */
+.img-preview-overlay{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:60;
+ background:#000;
+ flex-direction:column;
+}
+.img-preview-overlay.show{display:flex}
+.img-preview-topbar{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:14px 16px;
+ padding-top:calc(14px + env(safe-area-inset-top, 0px));
+ background:#000;
+ flex-shrink:0;
+ gap:10px;
+}
+.img-preview-close{
+ width:36px;height:36px;border-radius:10px;
+ border:1px solid rgba(255,255,255,.18);
+ background:rgba(255,255,255,.1);
+ color:#fff;font-size:20px;font-weight:700;
+ cursor:pointer;
+ display:flex;align-items:center;justify-content:center;
+ flex-shrink:0
+}
+.img-preview-hint{
+ font-size:12px;color:#888;font-weight:500;text-align:center;flex:1
+}
+.img-preview-dl{
+ border:0;border-radius:10px;
+ padding:8px 14px;
+ background:#ec4899;color:#fff;
+ font-size:12px;font-weight:800;
+ cursor:pointer;white-space:nowrap;flex-shrink:0
+}
+.img-preview-scroll{
+ flex:1;overflow-y:auto;overflow-x:hidden;
+ -webkit-overflow-scrolling:touch;
+ display:flex;justify-content:center;
+ background:#111;
+}
+.img-preview-scroll img{
+ width:100%;max-width:430px;
+ height:auto;display:block
+}
+.img-preview-loading{
+ position:absolute;inset:0;
+ display:flex;align-items:center;justify-content:center;
+ background:rgba(0,0,0,.8);
+ color:#fff;font-size:14px;font-weight:600;
+ gap:10px;flex-direction:column
+}
+.img-preview-loading.done{display:none}
+
+.toast{
+ position:fixed;
+ left:50%;
+ bottom:78px;
+ transform:translateX(-50%);
+ background:#18181b;
+ color:#fff;
+ border:1px solid rgba(255,255,255,.16);
+ padding:8px 14px;
+ border-radius:999px;
+ font-size:12px;
+ z-index:60;
+ display:none;
+ max-width:90vw;
+ text-align:center
+}
+.toast.show{display:block}
+@media print{.no-print{display:none !important}}
+
+/* TELA 4: EXTRATO */
+.extrato-screen{
+  background:#f4f5f7;color:#111;padding:0 0 112px;
+  position:fixed;
+  inset:0;
+  z-index:25;
+  transform:translateY(100%);
+  transition:transform .32s cubic-bezier(.4,0,.2,1);
+  overflow-y:auto;
+  max-width:430px;
+  margin:0 auto;
+  visibility:hidden
+}
+.extrato-screen.active{
+  transform:translateY(0);
+  visibility:visible
+}
+.extrato-header{
+  background:#fff;padding:16px 18px;
+  border-bottom:1px solid #e5e7eb;
+  display:flex;align-items:center;gap:12px;
+  position:sticky;top:0;z-index:10
+}
+.extrato-header h1{font-size:17px;margin:0;font-weight:800;flex:1;text-align:center}
+.extrato-share-btn{
+  width:36px;height:36px;border-radius:10px;
+  border:1px solid #e5e7eb;background:#f9fafb;
+  color:#111;font-size:16px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center
+}
+
+.extrato-filters{
+  display:flex;gap:8px;padding:14px 16px 10px;
+  overflow-x:auto;-webkit-overflow-scrolling:touch;
+  scrollbar-width:none
+}
+.extrato-filters::-webkit-scrollbar{display:none}
+.filter-pill{
+  flex-shrink:0;
+  display:flex;align-items:center;gap:5px;
+  border:1px solid #d1d5db;background:#fff;
+  border-radius:999px;padding:7px 14px;
+  font-size:13px;font-weight:600;color:#374151;
+  cursor:pointer;white-space:nowrap
+}
+.filter-pill svg{width:12px;height:12px;opacity:.6}
+
+.extrato-body{padding:0 16px}
+
+.date-group{margin-top:18px}
+.date-label{
+  font-size:11px;font-weight:800;color:#6b7280;
+  letter-spacing:.6px;text-transform:uppercase;
+  margin-bottom:10px;padding:0 2px
+}
+
+.tx-item{
+  background:#fff;border-radius:16px;
+  display:flex;align-items:center;gap:14px;
+  padding:14px 14px;margin-bottom:8px;
+  box-shadow:0 1px 4px rgba(0,0,0,.04);
+  cursor:pointer;transition:background .12s
+}
+.tx-item:active{background:#f9fafb}
+.tx-icon{
+  width:46px;height:46px;border-radius:14px;
+  background:#f3f4f6;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;font-size:20px
+}
+.tx-info{flex:1;min-width:0}
+.tx-name{
+  font-size:14px;font-weight:700;color:#111;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  margin-bottom:2px
+}
+.tx-sub{font-size:12px;color:#9ca3af;font-weight:500}
+.tx-amount{
+  font-size:14px;font-weight:800;
+  white-space:nowrap;flex-shrink:0
+}
+.tx-amount.out{color:#111}
+.tx-amount.in{color:#16a34a}
+
+/* modal detalhe transação */
+.tx-detail-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.45);z-index:60;
+  align-items:flex-end;justify-content:center
+}
+.tx-detail-overlay.show{display:flex}
+.tx-detail-sheet{
+  background:#fff;border-radius:24px 24px 0 0;
+  width:100%;max-width:430px;
+  padding:28px 24px 48px;
+  animation:slideUp .22s ease
+}
+@keyframes slideUp{from{transform:translateY(60px);opacity:0}to{transform:translateY(0);opacity:1}}
+.sheet-handle{
+  width:36px;height:4px;background:#e5e7eb;
+  border-radius:999px;margin:0 auto 20px
+}
+.sheet-title{font-size:13px;font-weight:700;color:#9ca3af;text-align:center;margin-bottom:20px;letter-spacing:.3px;text-transform:uppercase}
+.sheet-amount{font-size:34px;font-weight:800;text-align:center;margin-bottom:4px}
+.sheet-amount.out{color:#111}
+.sheet-amount.in{color:#16a34a}
+.sheet-label{font-size:13px;color:#9ca3af;text-align:center;margin-bottom:22px}
+.sheet-rows{border-top:1px solid #f3f4f6}
+.sheet-row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f3f4f6;font-size:13.5px}
+.sheet-row:last-child{border-bottom:0}
+.sheet-key{color:#6b7280;font-weight:500}
+.sheet-val{color:#111;font-weight:600;text-align:right;max-width:60%;overflow-wrap:anywhere}
+.sheet-close{
+  margin-top:18px;width:100%;border:0;border-radius:14px;
+  padding:14px;background:#111;color:#fff;
+  font-size:15px;font-weight:800;cursor:pointer
+}
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- TELA 1: INÍCIO -->
+  <section id="screen-home" class="screen home-screen active" aria-label="Início">
+
+    <!-- topo -->
+    <div class="top-bar">
+      <div class="top-left">
+        <div class="avatar" id="avatarBtn" title="Trocar foto">F<input type="file" id="avatarInput" accept="image/*" style="display:none"></div>
+        <div>
+          <div class="hello-sub">Bem-vindo de volta</div>
+          <div class="hello-name" id="home-sender-name" contenteditable="true" spellcheck="false">Francielle Rodrigues</div>
+        </div>
+      </div>
+      <div class="top-right">
+        <button type="button" class="icon-btn" onclick="showToast('Notificações')">🔔</button>
+      </div>
+    </div>
+
+    <!-- arte P&B com logo central -->
+    <div class="home-art">
+      <svg class="home-art-bg" viewBox="0 0 430 380" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="430" height="380" fill="#000"/>
+        <g stroke="rgba(255,255,255,.07)" stroke-width="1">
+          <line x1="0" y1="0" x2="430" y2="380"/>
+          <line x1="430" y1="0" x2="0" y2="380"/>
+          <line x1="215" y1="0" x2="215" y2="380"/>
+          <line x1="0" y1="190" x2="430" y2="190"/>
+          <line x1="0" y1="95" x2="430" y2="95"/>
+          <line x1="0" y1="285" x2="430" y2="285"/>
+          <line x1="107" y1="0" x2="107" y2="380"/>
+          <line x1="323" y1="0" x2="323" y2="380"/>
+        </g>
+        <g fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1.5">
+          <circle cx="215" cy="190" r="60"/>
+          <circle cx="215" cy="190" r="100"/>
+          <circle cx="215" cy="190" r="145"/>
+          <circle cx="215" cy="190" r="195"/>
+        </g>
+        <path d="M0 380 Q215 60 430 380" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="2"/>
+        <path d="M0 0 Q215 320 430 0" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="2"/>
+        <g fill="rgba(255,255,255,.25)">
+          <circle cx="215" cy="190" r="3"/>
+          <circle cx="107" cy="95" r="2"/>
+          <circle cx="323" cy="95" r="2"/>
+          <circle cx="107" cy="285" r="2"/>
+          <circle cx="323" cy="285" r="2"/>
+        </g>
+        <polygon points="0,0 80,0 0,80" fill="rgba(255,255,255,.04)"/>
+        <polygon points="430,0 350,0 430,80" fill="rgba(255,255,255,.04)"/>
+        <polygon points="0,380 80,380 0,300" fill="rgba(255,255,255,.04)"/>
+        <polygon points="430,380 350,380 430,300" fill="rgba(255,255,255,.04)"/>
+      </svg>
+
+      <!-- BUG 3 FIX: viewBox expandido para 0 0 150 40 para o CASH não ser cortado -->
+      <div class="home-logo-center">
+        <svg width="150" height="40" viewBox="0 0 150 40" fill="none" aria-label="NG.CASH">
+          <path d="M8 31L15 8H21L26 22L31 8H37L30 31H24L19 17L14 31H8Z" fill="#fff"/>
+          <path d="M53 10C47 10 43 14 43 20C43 26 47 30 53 30C56 30 59 29 61 27V21H54V17H66V29C63 32 58 34 53 34C44 34 38 28 38 20C38 12 44 6 53 6C58 6 62 8 65 11L61 14C59 12 56 10 53 10Z" fill="#fff"/>
+          <circle cx="71" cy="29" r="3" fill="#ec4899"/>
+          <path d="M89 10C84 10 81 14 81 20C81 26 84 30 89 30C92 30 94 29 96 27L99 30C97 32 93 34 89 34C81 34 76 28 76 20C76 12 81 6 89 6C93 6 97 8 99 10L96 14C94 12 92 10 89 10Z" fill="#fff"/>
+          <path d="M101 31L111 8H116L126 31H120L118 26H109L107 31H101ZM110.5 22H116.5L113.5 14L110.5 22Z" fill="#fff"/>
+          <path d="M128 26L132 23C133 25 135 26 137 26C139 26 140 25 140 24C140 22 129 22 129 14C129 10 132 7 137 7C140 7 143 8 145 10L142 13C140 12 139 11 137 11C135 11 134 12 134 13C134 16 145 16 145 24C145 28 142 31 137 31C133 31 130 29 128 26Z" fill="#fff"/>
+        </svg>
+      </div>
+
+      <!-- BUG 4 FIX: .cdi-tag movido para dentro do .side-btn -->
+      <div class="side-actions">
+        <div class="side-btn-wrap">
+          <button type="button" class="side-btn" onclick="showToast('Loja NG')">🛍️</button>
+        </div>
+        <div class="side-btn-wrap">
+          <button type="button" class="side-btn" onclick="showToast('Rendimento CDI')">
+            <span class="cdi-tag">CDI</span>
+            ⊞
+          </button>
+        </div>
+        <div class="side-btn-wrap">
+          <button type="button" class="side-btn" onclick="extratoData.length ? goToExtrato() : showToast('Nenhuma transação ainda')">🧾</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- card saldo branco -->
+    <div class="balance-card">
+      <div class="balance-top">Saldo da conta</div>
+      <div class="balance-row">
+        <span class="balance-prefix">R$</span>
+        <!-- BUG 5 FIX: type="text" explícito para evitar conflito com inputmode em iOS -->
+        <input type="text" class="balance-val" id="balanceDisplay" inputmode="decimal" spellcheck="false" value="1.480,50">
+        <button type="button" class="eye-btn" id="toggleBalanceBtn">👁</button>
+      </div>
+    </div>
+
+    <!-- rodapé com extrato + pix -->
+    <div class="pix-footer">
+      <button type="button" class="ver-extrato-btn" onclick="goToExtrato()">Ver extrato</button>
+      <button type="button" class="pix-footer-btn" id="openPixFormBtn">
+        ◈ Enviar Pix
+      </button>
+    </div>
+
+  </section>
+
+  <!-- TELA 2: FORMULÁRIO FAZER PIX — sistema próprio slide-up, fora do .screen -->
+  <section id="screen-form" class="form-screen" aria-label="Fazer Pix">
+    <div class="form-header">
+      <button type="button" class="back-btn" id="backHomeBtn" aria-label="Voltar">‹</button>
+      <h1>Fazer Pix</h1>
+    </div>
+
+    <div class="form-body" id="pixForm">
+      <div class="card-box">
+        <h2>Valor e data</h2>
+        <div class="field">
+          <div class="field-top"><label for="f-amount">Valor (R$)</label></div>
+          <input type="text" class="ctrl amount-input" id="f-amount" value="0,10" inputmode="numeric">
+          <div class="chips">
+            <button type="button" class="chip" onclick="addValor(10)">+ R$ 10</button>
+            <button type="button" class="chip" onclick="addValor(50)">+ R$ 50</button>
+            <button type="button" class="chip" onclick="addValor(100)">+ R$ 100</button>
+          </div>
+        </div>
+        <input type="hidden" id="f-date" value="">
+      </div>
+
+      <div class="card-box">
+        <h2>Quem recebeu</h2>
+        <div class="field">
+          <div class="field-top"><label for="f-receiver">Nome completo</label></div>
+          <input type="text" class="ctrl" id="f-receiver" value="Matheus Alexandre Silva">
+        </div>
+        <div class="field">
+          <div class="field-top">
+            <label for="f-rcpf">CPF/CNPJ</label>
+            <button type="button" class="mini-action" onclick="maskDoc('f-rcpf')">Mascarar CPF</button>
+          </div>
+          <input type="text" class="ctrl" id="f-rcpf" value="***.848.908-**">
+        </div>
+        <div class="field">
+          <div class="field-top"><label for="f-rbank">Instituição</label></div>
+          <input type="text" class="ctrl" id="f-rbank" list="instituicoes-list" value="NU PAGAMENTOS S.A. - INSTITUIÇÃO DE PAGAMENTO">
+        </div>
+      </div>
+
+      <div class="card-box">
+        <h2>Quem enviou</h2>
+        <div class="field">
+          <div class="field-top"><label for="f-sender">Nome completo</label></div>
+          <input type="text" class="ctrl" id="f-sender" value="Francielle Rodrigues">
+        </div>
+        <div class="field">
+          <div class="field-top">
+            <label for="f-scpf">CPF/CNPJ</label>
+            <button type="button" class="mini-action" onclick="maskDoc('f-scpf')">Mascarar CPF</button>
+          </div>
+          <input type="text" class="ctrl" id="f-scpf" value="***.154.879-**">
+        </div>
+        <div class="field">
+          <div class="field-top"><label for="f-sbank">Instituição</label></div>
+          <input type="text" class="ctrl" id="f-sbank" list="instituicoes-list" value="NG CASH INSTITUIÇÃO DE PAGAMENTO LTDA.">
+        </div>
+      </div>
+
+      <div class="card-box">
+        <h2>Identificação</h2>
+        <div class="field">
+          <div class="field-top">
+            <label for="f-tid">ID da transação</label>
+            <button type="button" class="mini-action" onclick="generateTxId()">Gerar novo ID</button>
+          </div>
+          <input type="text" class="ctrl" id="f-tid" value="E4071059520261129223013551617155">
+        </div>
+      </div>
+
+      <datalist id="instituicoes-list">
+        <option value="NU PAGAMENTOS S.A. - INSTITUIÇÃO DE PAGAMENTO">
+        <option value="NG CASH INSTITUIÇÃO DE PAGAMENTO LTDA.">
+        <option value="ITAÚ UNIBANCO S.A.">
+        <option value="BANCO BRADESCO S.A.">
+        <option value="CAIXA ECONÔMICA FEDERAL">
+        <option value="BANCO DO BRASIL S.A.">
+        <option value="MERCADO PAGO IP LTDA.">
+      </datalist>
+
+      <!-- CONTATOS SALVOS -->
+      <div class="card-box contacts-panel" id="contactsPanel">
+        <h2>Contatos salvos</h2>
+        <div class="contact-list" id="contactList">
+          <div class="contacts-empty">Nenhum contato salvo ainda.</div>
+        </div>
+      </div>
+
+      <button type="button" class="save-contact-btn" onclick="saveContact()">
+        ＋ Salvar destinatário
+      </button>
+
+      <button type="button" class="submit-pix-btn" onclick="submitPix()">Enviar Pix e gerar comprovante</button>
+    </div>
+  </section>
+
+  <!-- TELA 3: COMPROVANTE -->
+  <!-- BUG 2 FIX: receipt-screen NÃO é .screen — tem sistema próprio de visibilidade -->
+  <section id="screen-receipt" class="receipt-screen" aria-label="Comprovante">
+    <div class="receipt-topbar no-print" id="floatingBar">
+      <button type="button" class="receipt-back" id="receiptBackBtn" aria-label="Voltar">‹</button>
+      <div class="topbar-actions">
+        <button type="button" class="f-btn photo" id="sharePhotoBtn" onclick="shareReceiptPhoto()">📷 Foto</button>
+        <button type="button" class="f-btn primary" id="sharePdfBtn" onclick="shareReceiptPdf()">↓ PDF</button>
+      </div>
+    </div>
+    <article class="receipt" id="receipt-visible">
+      <div class="receipt-top">
+        <div class="ng-logo-wrap" style="margin-bottom:14px">
+          <svg width="78" height="34" viewBox="0 0 190 88" fill="none" style="overflow:visible">
+            <g transform="skewX(-15) translate(22, 2)">
+              <polygon points="4,44 13,8 20,8 21,30 27,8 34,8 25,44 18,44 17,21 11,44" fill="#111111"/>
+              <path d="M47,8 C54,8 57,12 56,19 L49,19 C50,15 49,13.5 46.5,13.5 C43.5,13.5 41.5,18 39.5,26 C37.5,34 38,38.5 41,38.5 C43.5,38.5 45.5,36.5 46.8,31 L43.5,31 L44.8,25.5 L55,25.5 L50.5,44 L45.5,44 L46,41 C43.5,43.5 40.5,44.5 37.5,44.5 C31.5,44.5 30,38 32.5,26 C35.5,14 40.5,8 47,8 Z" fill="#111111"/>
+              <polygon points="56.5,44 58.5,36.5 64.5,36.5 62.5,44" fill="#111111"/>
+              <path d="M84,8 C90,8 92.5,12 91,19.5 L84,19.5 C85,15 84,13.5 81.5,13.5 C78.5,13.5 76.5,18 74.5,26 C72.5,34 73,38.5 76,38.5 C78.5,38.5 80.5,36.5 82,31.5 L89,31.5 C87,39.5 82,44.5 75,44.5 C68.5,44.5 66.5,38 69.5,26 C72.5,14 77.5,8 84,8 Z" fill="#111111"/>
+              <path d="M101,8 L108,8 L109.5,44 L102.5,44 L102.3,35.5 L96.5,35.5 L93,44 L86.5,44 Z M102.2,30 L102,16.5 L98,30 Z" fill="#111111"/>
+              <line x1="127" y1="2" x2="125.5" y2="8.5" stroke="#111111" stroke-width="3.6" stroke-linecap="square"/>
+              <path d="M132,8.5 C137.5,8.5 139.5,12.5 138,18.5 L131.5,18.5 C132.3,15 131.3,13.5 129,13.5 C126.8,13.5 125.3,15 124.7,17.5 C124,20.5 125.5,22 130.5,24.5 C135.5,27 137.2,30 135.5,36.5 C133.8,42.2 129.5,44.5 123.5,44.5 C117.5,44.5 115.5,40.5 117.2,33.5 L123.8,33.5 C122.8,37.8 123.8,39.5 126.2,39.5 C128.5,39.5 130,38 130.6,35.5 C131.3,32.5 129.8,31 124.8,28.5 C119.8,26 118.2,23 119.8,17 C121.3,11.2 125.8,8.5 132,8.5 Z" fill="#111111"/>
+              <line x1="122.5" y1="44" x2="121" y2="50.5" stroke="#111111" stroke-width="3.6" stroke-linecap="square"/>
+              <polygon points="145,8 152,8 149.8,22.5 155.5,22.5 158,8 165,8 156,44 149,44 152.2,28.5 146.5,28.5 143.3,44 136.3,44" fill="#111111"/>
+            </g>
+            <path d="M 10,55 L 146,55 L 10,68 L 114,75" fill="none" stroke="#111111" stroke-width="4.2" stroke-linecap="square" stroke-linejoin="miter"/>
+          </svg>
+        </div>
+
+        <div class="pix-card">
+          <svg class="pix-card-art" viewBox="0 0 336 244" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="pitBgGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#050407"/>
+                <stop offset="55%" stop-color="#0a080d"/>
+                <stop offset="100%" stop-color="#0f0c14"/>
+              </linearGradient>
+              <linearGradient id="pitGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#050407"/>
+                <stop offset="100%" stop-color="#14101a"/>
+              </linearGradient>
+              <clipPath id="pitClip">
+                <ellipse cx="168" cy="204" rx="118" ry="36"/>
+              </clipPath>
+            </defs>
+            <rect width="336" height="244" fill="url(#pitBgGrad)"/>
+            <line x1="134" y1="12" x2="134" y2="85" stroke="rgba(255,255,255,.22)" stroke-width="1"/>
+            <path d="M134 2 C135.5 9 138 11.5 147 13 C138 14.5 135.5 17 134 24 C132.5 17 130 14.5 121 13 C130 11.5 132.5 9 134 2 Z" fill="rgba(255,255,255,.36)"/>
+            <line x1="168" y1="0" x2="168" y2="68" stroke="rgba(255,255,255,.28)" stroke-width="1"/>
+            <line x1="202" y1="36" x2="202" y2="105" stroke="rgba(255,255,255,.22)" stroke-width="1"/>
+            <path d="M202 25 C203.5 32 206 34.5 216 36 C206 37.5 203.5 40 202 47 C200.5 40 198 37.5 188 36 C198 34.5 200.5 32 202 25 Z" fill="rgba(255,255,255,.36)"/>
+            <g stroke="rgba(255,255,255,.22)" stroke-width="1">
+              <line x1="0" y1="152" x2="336" y2="152"/>
+              <line x1="0" y1="172" x2="336" y2="172"/>
+              <line x1="0" y1="196" x2="336" y2="196"/>
+              <line x1="0" y1="224" x2="336" y2="224"/>
+              <line x1="168" y1="142" x2="168" y2="244"/>
+              <line x1="128" y1="142" x2="94" y2="244"/>
+              <line x1="208" y1="142" x2="242" y2="244"/>
+              <line x1="88" y1="142" x2="20" y2="244"/>
+              <line x1="248" y1="142" x2="316" y2="244"/>
+              <line x1="48" y1="142" x2="-52" y2="244"/>
+              <line x1="288" y1="142" x2="388" y2="244"/>
+            </g>
+            <ellipse cx="168" cy="204" rx="118" ry="36" fill="url(#pitGrad)" stroke="rgba(255,255,255,.34)" stroke-width="1.2"/>
+            <g clip-path="url(#pitClip)" stroke="rgba(255,255,255,.2)" stroke-width="1" fill="none">
+              <line x1="90" y1="168" x2="90" y2="240"/>
+              <line x1="129" y1="168" x2="129" y2="240"/>
+              <line x1="168" y1="168" x2="168" y2="240"/>
+              <line x1="207" y1="168" x2="207" y2="240"/>
+              <line x1="246" y1="168" x2="246" y2="240"/>
+              <ellipse cx="168" cy="215" rx="108" ry="29"/>
+              <ellipse cx="168" cy="227" rx="94" ry="22"/>
+            </g>
+          </svg>
+
+          <div class="confirmed-pill">
+            <span class="check-circle">✓</span>
+            <span>Pix confirmado!</span>
+          </div>
+          <div class="pix-amount" data-r="amount">R$ 0,10</div>
+          <div class="pix-date" data-r="date"></div>
+        </div>
+      </div>
+
+      <div class="receipt-sections">
+        <section class="r-block">
+          <h3>Quem Recebeu</h3>
+          <div class="r-row">
+            <span class="r-key">Nome</span>
+            <span class="r-val" data-r="receiver">Matheus Alexandre Silva</span>
+          </div>
+          <div class="r-row">
+            <span class="r-key">CPF/CNPJ</span>
+            <span class="r-val" data-r="rcpf">***.848.908-**</span>
+          </div>
+          <div class="r-row">
+            <span class="r-key">Instituição</span>
+            <span class="r-val" data-r="rbank">NU PAGAMENTOS S.A. - INSTITUIÇÃO DE PAGAMENTO</span>
+          </div>
+        </section>
+
+        <section class="r-block">
+          <h3>Quem Enviou</h3>
+          <div class="r-row">
+            <span class="r-key">Nome</span>
+            <span class="r-val" data-r="sender">Francielle Rodrigues</span>
+          </div>
+          <div class="r-row">
+            <span class="r-key">CPF/CNPJ</span>
+            <span class="r-val" data-r="scpf">***.154.879-**</span>
+          </div>
+          <div class="r-row">
+            <span class="r-key">Instituição</span>
+            <span class="r-val" data-r="sbank">NG CASH INSTITUIÇÃO DE PAGAMENTO LTDA.</span>
+          </div>
+        </section>
+      </div>
+
+      <div>
+        <div class="sawtooth" aria-hidden="true"></div>
+        <footer class="receipt-footer">
+          <div class="tid-label">ID da transação</div>
+          <div class="tid-code" data-r="tid">E4071059520261129223013551617155</div>
+          <div class="help-note">
+            Em caso de dúvida, entre em contato pela Central de Ajuda no app e informe o ID da transação.
+          </div>
+        </footer>
+      </div>
+    </article>
+
+    <!-- BARRA INFERIOR -->
+    <div class="preview-bar no-print" id="previewBar">
+      <button type="button" class="preview-bar-btn" id="previewBtn" onclick="showReceiptPreview()">
+        ver comprovante
+      </button>
+    </div>
+  </section>
+
+  <!-- OVERLAY: IMAGEM DO COMPROVANTE -->
+  <div class="img-preview-overlay" id="imgPreviewOverlay">
+    <div class="img-preview-topbar">
+      <button type="button" class="img-preview-close" onclick="closeReceiptPreview()">‹</button>
+      <span class="img-preview-hint">Segure a imagem para salvar</span>
+      <button type="button" class="img-preview-dl" id="imgPreviewDl" onclick="downloadPreviewImage()">↓ Salvar</button>
+    </div>
+    <div class="img-preview-scroll" id="imgPreviewScroll">
+      <img id="imgPreviewImg" src="" alt="Comprovante">
+    </div>
+    <div class="img-preview-loading" id="imgPreviewLoading">
+      <div class="spinner"></div>
+      <span>Gerando imagem...</span>
+    </div>
+  </div>
+
+  <!-- TELA 4: EXTRATO -->
+  <section id="screen-extrato" class="extrato-screen" aria-label="Extrato">
+    <div class="extrato-header">
+      <button type="button" class="back-btn" onclick="closeExtrato()" aria-label="Voltar">‹</button>
+      <h1>Extrato</h1>
+      <button type="button" class="extrato-share-btn" onclick="showToast('Exportar extrato')">↑</button>
+    </div>
+
+    <div class="extrato-filters">
+      <button type="button" class="filter-pill" onclick="showToast('Filtro Categoria')">
+        Categoria
+        <svg viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" class="filter-pill" onclick="showToast('Filtro Tipo')">
+        Tipo
+        <svg viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" class="filter-pill" onclick="showToast('Filtro Período')">
+        Período
+        <svg viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+
+    <div class="extrato-body" id="extrato-body">
+      <!-- renderizado via JS -->
+    </div>
+  </section>
+
+</div>
+
+<!-- MODAL DETALHE TRANSAÇÃO -->
+<div class="tx-detail-overlay" id="txDetailOverlay" onclick="closeTxDetail(event)">
+  <div class="tx-detail-sheet" id="txDetailSheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Detalhes da transação</div>
+    <div class="sheet-amount" id="sd-amount"></div>
+    <div class="sheet-label" id="sd-label"></div>
+    <div class="sheet-rows" id="sd-rows"></div>
+    <button type="button" class="sheet-close" onclick="closeTxDetailBtn()">Fechar</button>
+  </div>
+</div>
+
+<!-- PALCO ISOLADO PARA CAPTURAR O COMPROVANTE INTEIRO EXATO -->
+<div class="pdf-stage" id="pdfStage" aria-hidden="true">
+  <div id="receipt-frame-capture" style="background:#f4f4f4;padding:0;box-sizing:border-box;width:380px">
+  <article class="receipt" id="receipt-pdf-target" style="margin:0;width:100%;border-radius:0;overflow:hidden;min-height:unset">
+    <div class="receipt-top">
+      <div class="ng-logo-wrap" style="margin-bottom:14px">
+        <svg width="78" height="34" viewBox="0 0 190 88" fill="none" style="overflow:visible">
+          <g transform="skewX(-15) translate(22, 2)">
+            <polygon points="4,44 13,8 20,8 21,30 27,8 34,8 25,44 18,44 17,21 11,44" fill="#111111"/>
+            <path d="M47,8 C54,8 57,12 56,19 L49,19 C50,15 49,13.5 46.5,13.5 C43.5,13.5 41.5,18 39.5,26 C37.5,34 38,38.5 41,38.5 C43.5,38.5 45.5,36.5 46.8,31 L43.5,31 L44.8,25.5 L55,25.5 L50.5,44 L45.5,44 L46,41 C43.5,43.5 40.5,44.5 37.5,44.5 C31.5,44.5 30,38 32.5,26 C35.5,14 40.5,8 47,8 Z" fill="#111111"/>
+            <polygon points="56.5,44 58.5,36.5 64.5,36.5 62.5,44" fill="#111111"/>
+            <path d="M84,8 C90,8 92.5,12 91,19.5 L84,19.5 C85,15 84,13.5 81.5,13.5 C78.5,13.5 76.5,18 74.5,26 C72.5,34 73,38.5 76,38.5 C78.5,38.5 80.5,36.5 82,31.5 L89,31.5 C87,39.5 82,44.5 75,44.5 C68.5,44.5 66.5,38 69.5,26 C72.5,14 77.5,8 84,8 Z" fill="#111111"/>
+            <path d="M101,8 L108,8 L109.5,44 L102.5,44 L102.3,35.5 L96.5,35.5 L93,44 L86.5,44 Z M102.2,30 L102,16.5 L98,30 Z" fill="#111111"/>
+            <line x1="127" y1="2" x2="125.5" y2="8.5" stroke="#111111" stroke-width="3.6" stroke-linecap="square"/>
+            <path d="M132,8.5 C137.5,8.5 139.5,12.5 138,18.5 L131.5,18.5 C132.3,15 131.3,13.5 129,13.5 C126.8,13.5 125.3,15 124.7,17.5 C124,20.5 125.5,22 130.5,24.5 C135.5,27 137.2,30 135.5,36.5 C133.8,42.2 129.5,44.5 123.5,44.5 C117.5,44.5 115.5,40.5 117.2,33.5 L123.8,33.5 C122.8,37.8 123.8,39.5 126.2,39.5 C128.5,39.5 130,38 130.6,35.5 C131.3,32.5 129.8,31 124.8,28.5 C119.8,26 118.2,23 119.8,17 C121.3,11.2 125.8,8.5 132,8.5 Z" fill="#111111"/>
+            <line x1="122.5" y1="44" x2="121" y2="50.5" stroke="#111111" stroke-width="3.6" stroke-linecap="square"/>
+            <polygon points="145,8 152,8 149.8,22.5 155.5,22.5 158,8 165,8 156,44 149,44 152.2,28.5 146.5,28.5 143.3,44 136.3,44" fill="#111111"/>
+          </g>
+          <path d="M 10,55 L 146,55 L 10,68 L 114,75" fill="none" stroke="#111111" stroke-width="4.2" stroke-linecap="square" stroke-linejoin="miter"/>
+        </svg>
+      </div>
+
+      <div class="pix-card">
+          <svg class="pix-card-art" viewBox="0 0 336 244" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="pitBgGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#050407"/>
+                <stop offset="55%" stop-color="#0a080d"/>
+                <stop offset="100%" stop-color="#0f0c14"/>
+              </linearGradient>
+              <linearGradient id="pitGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#050407"/>
+                <stop offset="100%" stop-color="#14101a"/>
+              </linearGradient>
+              <clipPath id="pitClip">
+                <ellipse cx="168" cy="204" rx="118" ry="36"/>
+              </clipPath>
+            </defs>
+            <rect width="336" height="244" fill="url(#pitBgGrad)"/>
+            <!-- linhas verticais com estrelas no topo -->
+            <line x1="134" y1="12" x2="134" y2="85" stroke="rgba(255,255,255,.22)" stroke-width="1"/>
+            <path d="M134 2 C135.5 9 138 11.5 147 13 C138 14.5 135.5 17 134 24 C132.5 17 130 14.5 121 13 C130 11.5 132.5 9 134 2 Z" fill="rgba(255,255,255,.36)"/>
+            <line x1="168" y1="0" x2="168" y2="68" stroke="rgba(255,255,255,.28)" stroke-width="1"/>
+            <line x1="202" y1="36" x2="202" y2="105" stroke="rgba(255,255,255,.22)" stroke-width="1"/>
+            <path d="M202 25 C203.5 32 206 34.5 216 36 C206 37.5 203.5 40 202 47 C200.5 40 198 37.5 188 36 C198 34.5 200.5 32 202 25 Z" fill="rgba(255,255,255,.36)"/>
+            <!-- grade em perspectiva no piso -->
+            <g stroke="rgba(255,255,255,.22)" stroke-width="1">
+              <line x1="0" y1="152" x2="336" y2="152"/>
+              <line x1="0" y1="172" x2="336" y2="172"/>
+              <line x1="0" y1="196" x2="336" y2="196"/>
+              <line x1="0" y1="224" x2="336" y2="224"/>
+              <line x1="168" y1="142" x2="168" y2="244"/>
+              <line x1="128" y1="142" x2="94" y2="244"/>
+              <line x1="208" y1="142" x2="242" y2="244"/>
+              <line x1="88" y1="142" x2="20" y2="244"/>
+              <line x1="248" y1="142" x2="316" y2="244"/>
+              <line x1="48" y1="142" x2="-52" y2="244"/>
+              <line x1="288" y1="142" x2="388" y2="244"/>
+            </g>
+            <!-- buraco circular mais baixo com grade interna -->
+            <ellipse cx="168" cy="204" rx="118" ry="36" fill="url(#pitGrad)" stroke="rgba(255,255,255,.34)" stroke-width="1.2"/>
+            <g clip-path="url(#pitClip)" stroke="rgba(255,255,255,.2)" stroke-width="1" fill="none">
+              <line x1="90" y1="168" x2="90" y2="240"/>
+              <line x1="129" y1="168" x2="129" y2="240"/>
+              <line x1="168" y1="168" x2="168" y2="240"/>
+              <line x1="207" y1="168" x2="207" y2="240"/>
+              <line x1="246" y1="168" x2="246" y2="240"/>
+              <ellipse cx="168" cy="215" rx="108" ry="29"/>
+              <ellipse cx="168" cy="227" rx="94" ry="22"/>
+            </g>
+          </svg>
+
+        <div class="confirmed-pill">
+          <span class="check-circle">✓</span>
+          <span>Pix confirmado!</span>
+        </div>
+        <div class="pix-amount" data-r="amount">R$ 0,10</div>
+        <div class="pix-date" data-r="date"></div>
+      </div>
+    </div>
+
+    <div class="receipt-sections">
+      <section class="r-block">
+        <h3>Quem Recebeu</h3>
+        <div class="r-row">
+          <span class="r-key">Nome</span>
+          <span class="r-val" data-r="receiver">Matheus Alexandre Silva</span>
+        </div>
+        <div class="r-row">
+          <span class="r-key">CPF/CNPJ</span>
+          <span class="r-val" data-r="rcpf">***.848.908-**</span>
+        </div>
+        <div class="r-row">
+          <span class="r-key">Instituição</span>
+          <span class="r-val" data-r="rbank">NU PAGAMENTOS S.A. - INSTITUIÇÃO DE PAGAMENTO</span>
+        </div>
+      </section>
+
+      <section class="r-block">
+        <h3>Quem Enviou</h3>
+        <div class="r-row">
+          <span class="r-key">Nome</span>
+          <span class="r-val" data-r="sender">Francielle Rodrigues</span>
+        </div>
+        <div class="r-row">
+          <span class="r-key">CPF/CNPJ</span>
+          <span class="r-val" data-r="scpf">***.154.879-**</span>
+        </div>
+        <div class="r-row">
+          <span class="r-key">Instituição</span>
+          <span class="r-val" data-r="sbank">NG CASH INSTITUIÇÃO DE PAGAMENTO LTDA.</span>
+        </div>
+      </section>
+    </div>
+
+    <div>
+      <div class="sawtooth"></div>
+      <footer class="receipt-footer">
+        <div class="tid-label">ID da transação</div>
+        <div class="tid-code" data-r="tid">E4071059520261129223013551617155</div>
+        <div class="help-note">
+          Em caso de dúvida, entre em contato pela Central de Ajuda no app e informe o ID da transação.
+        </div>
+      </footer>
+    </div>
+  </article>
+  </div>
+</div>
+
+<!-- OVERLAY DE ENVIO -->
+<div id="sendingOverlay" class="sending-overlay" aria-live="polite">
+  <div class="spinner"></div>
+  <div style="font-size:16px;font-weight:700">Enviando Pix...</div>
+  <div style="font-size:12px;color:#b8b5c4">Gerando comprovante</div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const state = {
+  amount: '0,10',
+  date: '03 Dez 2026, 00:49',
+  receiver: 'Matheus Alexandre Silva',
+  rcpf: '***.848.908-**',
+  rbank: 'NU PAGAMENTOS S.A. - INSTITUIÇÃO DE PAGAMENTO',
+  sender: 'Francielle Rodrigues',
+  scpf: '***.154.879-**',
+  sbank: 'NG CASH INSTITUIÇÃO DE PAGAMENTO LTDA.',
+  tid: 'E4071059520261129223013551617155',
+  balanceHidden: false
+};
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+/*
+ * BUG 2 FIX: showScreen() agora controla apenas as telas normais (.screen).
+ * Receipt tem sistema próprio via goToReceipt() / closeReceipt().
+ * Sem inline style — tudo via classe.
+ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function closeReceipt() {
+  document.getElementById('screen-receipt').classList.remove('active');
+  document.getElementById('floatingBar').classList.remove('visible');
+  document.getElementById('previewBar').classList.remove('visible');
+}
+
+function closeForm() {
+  document.getElementById('screen-form').classList.remove('active');
+}
+
+function goToHome() {
+  closeReceipt();
+  closeForm();
+  showScreen('screen-home');
+}
+
+function getBrasiliaDate() {
+  const now = new Date();
+  const months = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  const br = new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'America/Sao_Paulo',
+    day: '2-digit', month: 'numeric', year: 'numeric',
+    hour: '2-digit', minute: '2-digit', hour12: false
+  }).formatToParts(now);
+  const p = {};
+  br.forEach(x => { p[x.type] = x.value; });
+  return `${p.day} ${months[parseInt(p.month,10)-1]} ${p.year}, ${p.hour}:${p.minute}`;
+}
+
+function goToForm() {
+  closeReceipt();
+  syncFormFromState();
+  // form tem sistema próprio — não usa showScreen()
+  document.getElementById('screen-form').classList.add('active');
+  document.getElementById('screen-form').scrollTop = 0;
+}
+
+function goToReceipt() {
+  syncReceiptFromState();
+  // fecha telas normais e form
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  closeForm();
+  // abre receipt pelo sistema próprio
+  document.getElementById('screen-receipt').classList.add('active');
+  document.getElementById('floatingBar').classList.add('visible');
+  document.getElementById('previewBar').classList.add('visible');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+document.getElementById('openPixFormBtn').addEventListener('click', goToForm);
+document.getElementById('backHomeBtn').addEventListener('click', goToHome);
+document.getElementById('receiptBackBtn').addEventListener('click', function() {
+  if (state._receiptFrom === 'extrato') {
+    state._receiptFrom = null;
+    closeReceipt();
+    goToExtrato();
+  } else {
+    goToHome();
+  }
+});
+
+const balanceEl = document.getElementById('balanceDisplay');
+
+document.getElementById('toggleBalanceBtn').addEventListener('click', function () {
+  state.balanceHidden = !state.balanceHidden;
+  if (state.balanceHidden) {
+    state.balanceReal = balanceEl.value;
+    balanceEl.value = '•••••';
+    balanceEl.disabled = true;
+  } else {
+    balanceEl.value = state.balanceReal || '1.480,50';
+    balanceEl.disabled = false;
+  }
+  this.textContent = state.balanceHidden ? '🙈' : '👁';
+});
+
+// sync nome do sender no home quando editado
+document.getElementById('home-sender-name').addEventListener('blur', function () {
+  const nome = this.textContent.trim();
+  if (nome) {
+    state.sender = nome;
+    document.getElementById('f-sender').value = nome;
+  } else {
+    this.textContent = state.sender;
+  }
+});
+document.getElementById('home-sender-name').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') { e.preventDefault(); this.blur(); }
+});
+
+// sync saldo quando editado
+balanceEl.addEventListener('blur', function () {
+  const val = this.value.trim();
+  if (val && val !== '•••••') {
+    state.balanceReal = val;
+  } else if (!val) {
+    this.value = state.balanceReal || '1.480,50';
+  }
+});
+balanceEl.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') { e.preventDefault(); this.blur(); }
+});
+
+function parseBRL(str) {
+  const clean = String(str || '0').replace(/\./g, '').replace(',', '.').replace(/[^\d.]/g, '');
+  const val = parseFloat(clean);
+  return isNaN(val) ? 0 : val;
+}
+
+function formatBRL(num) {
+  return num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+const amountInput = document.getElementById('f-amount');
+amountInput.addEventListener('input', () => {
+  const digits = amountInput.value.replace(/\D/g, '');
+  if (!digits) {
+    amountInput.value = '0,00';
+    return;
+  }
+  const cents = parseInt(digits, 10);
+  amountInput.value = formatBRL(cents / 100);
+});
+
+function addValor(delta) {
+  const current = parseBRL(amountInput.value);
+  amountInput.value = formatBRL(current + delta);
+}
+
+
+function maskDoc(inputId) {
+  const el = document.getElementById(inputId);
+  const digits = el.value.replace(/\D/g, '');
+  if (digits.length >= 9) {
+    const seg1 = digits.slice(3, 6);
+    const seg2 = digits.slice(6, 9);
+    el.value = `***.${seg1}.${seg2}-**`;
+  } else if (digits.length >= 6) {
+    const seg1 = digits.slice(3, 6);
+    el.value = `***.${seg1}.***-**`;
+  } else {
+    el.value = '***.***.***.***-**';
+  }
+}
+
+function generateTxId() {
+  let code = 'E';
+  for (let i = 0; i < 31; i++) {
+    code += Math.floor(Math.random() * 10);
+  }
+  document.getElementById('f-tid').value = code;
+}
+
+function syncFormFromState() {
+  document.getElementById('f-amount').value = state.amount;
+  document.getElementById('f-date').value = state.date;
+  document.getElementById('f-receiver').value = state.receiver;
+  document.getElementById('f-rcpf').value = state.rcpf;
+  document.getElementById('f-rbank').value = state.rbank;
+  document.getElementById('f-sender').value = state.sender;
+  document.getElementById('f-scpf').value = state.scpf;
+  document.getElementById('f-sbank').value = state.sbank;
+  document.getElementById('f-tid').value = state.tid;
+}
+
+function syncStateFromForm() {
+  state.amount = document.getElementById('f-amount').value.trim() || '0,10';
+  state.date = document.getElementById('f-date').value.trim() || '03 Dez 2026, 00:49';
+  state.receiver = document.getElementById('f-receiver').value.trim() || '—';
+  state.rcpf = document.getElementById('f-rcpf').value.trim() || '—';
+  state.rbank = document.getElementById('f-rbank').value.trim() || '—';
+  state.sender = document.getElementById('f-sender').value.trim() || '—';
+  state.scpf = document.getElementById('f-scpf').value.trim() || '—';
+  state.sbank = document.getElementById('f-sbank').value.trim() || '—';
+  state.tid = document.getElementById('f-tid').value.trim() || '—';
+}
+
+function setFieldAll(key, val) {
+  document.querySelectorAll(`[data-r="${key}"]`).forEach(el => {
+    el.textContent = val;
+  });
+}
+
+function syncReceiptFromState() {
+  setFieldAll('amount', `R$ ${state.amount}`);
+  setFieldAll('date', state.date);
+  setFieldAll('receiver', state.receiver);
+  setFieldAll('rcpf', state.rcpf);
+  setFieldAll('rbank', state.rbank);
+  setFieldAll('sender', state.sender);
+  setFieldAll('scpf', state.scpf);
+  setFieldAll('sbank', state.sbank);
+  setFieldAll('tid', state.tid);
+
+  const senderEl = document.getElementById('home-sender-name');
+  if (senderEl) senderEl.textContent = state.sender;
+}
+
+function submitPix() {
+  syncStateFromForm();
+  state.date = getBrasiliaDate();
+  document.getElementById('f-date').value = state.date;
+  syncReceiptFromState();
+  addToExtrato(state);
+
+  const overlay = document.getElementById('sendingOverlay');
+  overlay.classList.add('show');
+
+  setTimeout(() => {
+    overlay.classList.remove('show');
+    state._receiptFrom = 'form';
+    goToReceipt();
+  }, 650);
+}
+
+function syncStageFromState() {
+  const target = document.getElementById('receipt-pdf-target');
+  target.querySelectorAll('[data-r]').forEach(el => {
+    const key = el.getAttribute('data-r');
+    if (key === 'amount') el.textContent = `R$ ${state.amount}`;
+    else if (state[key] !== undefined) el.textContent = state[key];
+  });
+}
+
+
+function resizeCanvasTo720(src) {
+  const targetW = 720;
+  const targetH = 2137;
+  const dst = document.createElement('canvas');
+  dst.width = targetW;
+  dst.height = targetH;
+  const ctx = dst.getContext('2d');
+  ctx.fillStyle = '#f4f4f4';
+  ctx.fillRect(0, 0, targetW, targetH);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  // escala proporcional pela largura
+  const scale = targetW / src.width;
+  const scaledH = Math.round(src.height * scale);
+  if (scaledH > targetH) {
+    const scaleByH = targetH / src.height;
+    const scaledW = Math.round(src.width * scaleByH);
+    const xOff = Math.round((targetW - scaledW) / 2);
+    ctx.drawImage(src, xOff, 0, scaledW, targetH);
+  } else {
+    ctx.drawImage(src, 0, 0, targetW, scaledH);
+  }
+  return dst;
+}
+
+async function captureReceiptCanvas() {
+  if (document.fonts && document.fonts.ready) {
+    await document.fonts.ready;
+  }
+
+  syncStageFromState();
+
+  const stage = document.getElementById('pdfStage');
+  const frame = document.getElementById('receipt-frame-capture');
+  const target = document.getElementById('receipt-pdf-target');
+
+  // Remove padding-bottom do article no palco para não gerar espaço em branco
+  target.style.paddingBottom = '0';
+  // overflow:visible para scrollHeight medir o conteúdo real, não o visível
+  target.style.overflow = 'visible';
+
+  stage.style.width = '380px';
+  stage.style.height = 'auto';
+  stage.style.left = '0px';
+  stage.style.top = '0px';
+  stage.style.opacity = '0.01';
+  stage.style.zIndex = '-1';
+  stage.style.overflow = 'visible';
+
+  // Dois frames para o layout se expandir completamente
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  await new Promise(r => setTimeout(r, 60));
+
+  try {
+    const realW = 380;
+    const innerH = target.scrollHeight;
+    const realH = innerH + 8; // buffer mínimo de segurança
+
+    frame.style.height = realH + 'px';
+
+    return await html2canvas(frame, {
+      scale: 3,
+      width: realW,
+      height: realH,
+      windowWidth: realW,
+      windowHeight: realH + 100,
+      x: 0,
+      y: 0,
+      scrollX: 0,
+      scrollY: 0,
+      backgroundColor: '#f4f4f4',
+      useCORS: true,
+      allowTaint: true
+    });
+  } finally {
+    stage.style.left = '-9999px';
+    stage.style.opacity = '1';
+    target.style.paddingBottom = '';
+    target.style.overflow = '';
+    frame.style.height = '';
+  }
+}
+
+async function generateFullScreenPhotoBlob() {
+  const rawCanvas = await captureReceiptCanvas();
+  const receiptCanvas = resizeCanvasTo720(rawCanvas);
+  return new Promise(resolve => {
+    receiptCanvas.toBlob(blob => resolve(blob), 'image/png', 1);
+  });
+}
+
+async function generateReceiptDataUrl() {
+  const rawCanvas = await captureReceiptCanvas();
+  const receiptCanvas = resizeCanvasTo720(rawCanvas);
+  return receiptCanvas.toDataURL('image/png');
+}
+
+async function shareReceiptPhoto() {
+  const btn = document.getElementById('sharePhotoBtn');
+  const bar = document.getElementById('floatingBar');
+  const origText = btn.textContent;
+
+  if (!document.getElementById('screen-receipt').classList.contains('active')) {
+    syncStateFromForm();
+    syncReceiptFromState();
+    goToReceipt();
+    await new Promise(r => setTimeout(r, 80));
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Foto...';
+  bar.classList.remove('visible');
+
+  try {
+    const blob = await generateFullScreenPhotoBlob();
+    const file = new File([blob], 'comprovante.png', { type: 'image/png' });
+
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        files: [file],
+        title: 'comprovante.png'
+      });
+    } else {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'comprovante.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1200);
+      showToast('comprovante.png salvo');
+    }
+  } catch (err) {
+    if (err && err.name !== 'AbortError') {
+      showToast('Não foi possível compartilhar a foto neste navegador');
+    }
+  } finally {
+    bar.classList.add('visible');
+    btn.disabled = false;
+    btn.textContent = origText;
+  }
+}
+
+async function generateReceiptPdfBlob() {
+  const rawCanvas = await captureReceiptCanvas();
+  const canvas = resizeCanvasTo720(rawCanvas);
+  const imgData = canvas.toDataURL('image/jpeg', 0.98);
+  const { jsPDF } = window.jspdf;
+
+  const pageW = 100;
+  const imgRatio = canvas.width / canvas.height;
+  const pageH = pageW / imgRatio;
+
+  const pdf = new jsPDF({
+    orientation: 'portrait',
+    unit: 'mm',
+    format: [pageW, pageH]
+  });
+
+  pdf.addImage(imgData, 'JPEG', 0, 0, pageW, pageH);
+  return pdf.output('blob');
+}
+
+async function shareReceiptPdf() {
+  const btn = document.getElementById('sharePdfBtn');
+  const bar = document.getElementById('floatingBar');
+  const origText = btn.textContent;
+
+  if (!document.getElementById('screen-receipt').classList.contains('active')) {
+    syncStateFromForm();
+    syncReceiptFromState();
+    goToReceipt();
+    await new Promise(r => setTimeout(r, 80));
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'PDF...';
+  bar.classList.remove('visible');
+
+  try {
+    const blob = await generateReceiptPdfBlob();
+    const file = new File([blob], 'comprovante.pdf', { type: 'application/pdf' });
+
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        files: [file],
+        title: 'comprovante.pdf'
+      });
+    } else {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'comprovante.pdf';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1200);
+      showToast('comprovante.pdf gerado');
+    }
+  } catch (err) {
+    if (err && err.name !== 'AbortError') {
+      showToast('Não foi possível compartilhar neste navegador');
+    }
+  } finally {
+    bar.classList.add('visible');
+    btn.disabled = false;
+    btn.textContent = origText;
+  }
+}
+
+syncReceiptFromState();
+
+// ─── PREVIEW DA IMAGEM DO COMPROVANTE ──────────────────────
+let _previewDataUrl = null;
+
+async function showReceiptPreview() {
+  const overlay  = document.getElementById('imgPreviewOverlay');
+  const loading  = document.getElementById('imgPreviewLoading');
+  const img      = document.getElementById('imgPreviewImg');
+  const btn      = document.getElementById('previewBtn');
+  const origHTML = btn.innerHTML;
+
+  _previewDataUrl = null;
+  img.src = '';
+  loading.classList.remove('done');
+  overlay.classList.add('show');
+  btn.disabled = true;
+  btn.textContent = 'Gerando...';
+
+  try {
+    const dataUrl = await generateReceiptDataUrl();
+    _previewDataUrl = dataUrl;
+    await new Promise((resolve, reject) => {
+      img.onload  = resolve;
+      img.onerror = reject;
+      img.src = dataUrl;
+    });
+    loading.classList.add('done');
+  } catch (err) {
+    overlay.classList.remove('show');
+    _previewDataUrl = null;
+    showToast('Não foi possível gerar a imagem');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = origHTML;
+  }
+}
+
+function closeReceiptPreview() {
+  document.getElementById('imgPreviewOverlay').classList.remove('show');
+}
+
+function downloadPreviewImage() {
+  if (!_previewDataUrl) return;
+  const a = document.createElement('a');
+  a.href = _previewDataUrl;
+  a.download = 'comprovante.png';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+// ─── CONTATOS SALVOS ───────────────────────────────────────
+const LS_CONTACTS = 'ngcash_contacts_v1';
+
+function loadContacts() {
+  try { return JSON.parse(localStorage.getItem(LS_CONTACTS)) || []; }
+  catch(e) { return []; }
+}
+
+function persistContacts(list) {
+  try { localStorage.setItem(LS_CONTACTS, JSON.stringify(list)); }
+  catch(e) {}
+}
+
+function saveContact() {
+  const name  = document.getElementById('f-receiver').value.trim();
+  const rcpf  = document.getElementById('f-rcpf').value.trim();
+  const rbank = document.getElementById('f-rbank').value.trim();
+  if (!name) { showToast('Informe o nome do destinatário antes de salvar'); return; }
+
+  const list = loadContacts();
+  const dup  = list.find(c => c.name === name && c.rcpf === rcpf);
+  if (dup) { showToast('Contato já salvo'); return; }
+
+  list.unshift({ id: Date.now(), name, rcpf, rbank });
+  persistContacts(list);
+  renderContacts();
+  showToast('Contato salvo ✓');
+}
+
+function applyContact(c) {
+  document.getElementById('f-receiver').value = c.name;
+  document.getElementById('f-rcpf').value     = c.rcpf;
+  document.getElementById('f-rbank').value    = c.rbank;
+  showToast('Dados preenchidos ✓');
+}
+
+function deleteContact(id) {
+  const list = loadContacts().filter(c => c.id !== id);
+  persistContacts(list);
+  renderContacts();
+}
+
+function renderContacts() {
+  const list = loadContacts();
+  const el   = document.getElementById('contactList');
+  if (!el) return;
+  if (!list.length) {
+    el.innerHTML = '<div class="contacts-empty">Nenhum contato salvo ainda.</div>';
+    return;
+  }
+  el.innerHTML = list.map(c => `
+    <div class="contact-card" onclick="applyContact(${JSON.stringify(c).replace(/"/g,'&quot;')})">
+      <div class="contact-info">
+        <div class="contact-name">${esc2(c.name)}</div>
+        <div class="contact-sub">${esc2(c.rcpf)} · ${esc2(c.rbank)}</div>
+      </div>
+      <button class="contact-del" onclick="event.stopPropagation();deleteContact(${c.id})" title="Remover">×</button>
+    </div>
+  `).join('');
+}
+
+function esc2(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// renderiza ao abrir o formulário
+const _origGoToForm = goToForm;
+goToForm = function() {
+  _origGoToForm();
+  renderContacts();
+};
+// ───────────────────────────────────────────────────────────
+
+// ─── EXTRATO ───────────────────────────────────────────────
+// Histórico começa vazio — entradas são adicionadas via addToExtrato()
+const extratoData = [];
+
+function addToExtrato(s) {
+  const months = ['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+  const d = new Date();
+  const dateLabel = `${String(d.getDate()).padStart(2,'0')} DE ${months[d.getMonth()]} DE ${d.getFullYear()}`;
+  const timeParts = s.date.match(/(\d{2}:\d{2})/);
+  const time = timeParts ? timeParts[1] : s.date;
+  const shortName = s.receiver.length > 20 ? s.receiver.slice(0,20)+'...' : s.receiver;
+  const txId = 't' + Date.now();
+
+  const tx = {
+    id: txId,
+    name: shortName,
+    type: 'Pix enviado',
+    time: time,
+    amount: '-R$ ' + s.amount,
+    dir: 'out',
+    snapshot: {
+      amount: s.amount,
+      date: s.date,
+      receiver: s.receiver,
+      rcpf: s.rcpf,
+      rbank: s.rbank,
+      sender: s.sender,
+      scpf: s.scpf,
+      sbank: s.sbank,
+      tid: s.tid
+    },
+    detail: {
+      Tipo: 'Pix enviado',
+      Horário: time,
+      Nome: s.receiver,
+      'CPF/CNPJ': s.rcpf,
+      Instituição: s.rbank,
+      'ID da transação': s.tid
+    }
+  };
+
+  const existing = extratoData.find(g => g.date === dateLabel);
+  if (existing) {
+    existing.txs.unshift(tx);
+  } else {
+    extratoData.unshift({ date: dateLabel, txs: [tx] });
+  }
+}
+
+function renderExtrato() {
+  const body = document.getElementById('extrato-body');
+  body.innerHTML = '';
+  if (!extratoData.length) {
+    body.innerHTML = '<div style="text-align:center;padding:48px 24px;color:#9ca3af;font-size:14px;font-weight:600;">Nenhuma transação ainda.<br><span style="font-weight:400;font-size:13px;">Faça um Pix para ver o histórico aqui.</span></div>';
+    return;
+  }
+  extratoData.forEach(group => {
+    const g = document.createElement('div');
+    g.className = 'date-group';
+    g.innerHTML = `<div class="date-label">${group.date}</div>`;
+    group.txs.forEach(tx => {
+      const item = document.createElement('div');
+      item.className = 'tx-item';
+      item.innerHTML = `
+        <div class="tx-icon"></div>
+        <div class="tx-info">
+          <div class="tx-name">${tx.name}</div>
+          <div class="tx-sub">${tx.type} · ${tx.time}</div>
+        </div>
+        <div class="tx-amount ${tx.dir}">${tx.amount}</div>
+      `;
+      item.querySelector('.tx-icon').innerHTML =
+        `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="12" fill="#f3f4f6"/>
+          <path d="${tx.dir==='in'
+            ? 'M12 7v10M8 13l4 4 4-4'
+            : 'M12 17V7M8 11l4-4 4 4'}" stroke="${tx.dir==='in'?'#16a34a':'#374151'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`;
+      item.addEventListener('click', () => {
+        if (tx.snapshot) {
+          Object.assign(state, tx.snapshot);
+          syncReceiptFromState();
+          closeExtrato();
+          state._receiptFrom = 'extrato';
+          document.getElementById('screen-receipt').classList.add('active');
+          document.getElementById('floatingBar').classList.add('visible');
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        } else {
+          openTxDetail(tx);
+        }
+      });
+      g.appendChild(item);
+    });
+    body.appendChild(g);
+  });
+}
+
+function openTxDetail(tx) {
+  const overlay = document.getElementById('txDetailOverlay');
+  document.getElementById('sd-amount').textContent = tx.amount;
+  document.getElementById('sd-amount').className = `sheet-amount ${tx.dir}`;
+  document.getElementById('sd-label').textContent = `${tx.type} · ${tx.detail.Horário}`;
+  const rows = Object.entries(tx.detail).map(([k,v]) =>
+    `<div class="sheet-row"><span class="sheet-key">${k}</span><span class="sheet-val">${v}</span></div>`
+  ).join('');
+  document.getElementById('sd-rows').innerHTML = rows;
+  overlay.classList.add('show');
+}
+
+function closeTxDetail(e) {
+  if (e.target === document.getElementById('txDetailOverlay')) {
+    document.getElementById('txDetailOverlay').classList.remove('show');
+  }
+}
+function closeTxDetailBtn() {
+  document.getElementById('txDetailOverlay').classList.remove('show');
+}
+
+function goToExtrato() {
+  renderExtrato();
+  document.getElementById('screen-extrato').classList.add('active');
+}
+
+function closeExtrato() {
+  document.getElementById('screen-extrato').classList.remove('active');
+}
+
+// Swipe pra baixo na home abre extrato
+(function() {
+  const home = document.getElementById('screen-home');
+  let startY = 0;
+  let startX = 0;
+
+  home.addEventListener('touchstart', function(e) {
+    startY = e.touches[0].clientY;
+    startX = e.touches[0].clientX;
+  }, { passive: true });
+
+  home.addEventListener('touchend', function(e) {
+    const dy = e.changedTouches[0].clientY - startY;
+    const dx = Math.abs(e.changedTouches[0].clientX - startX);
+    if (dy > 60 && dx < 60) {
+      goToExtrato();
+    }
+  }, { passive: true });
+})();
+
+// Avatar da galeria
+document.getElementById('avatarBtn').addEventListener('click', () => {
+  document.getElementById('avatarInput').click();
+});
+document.getElementById('avatarInput').addEventListener('change', function () {
+  const file = this.files[0];
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  const btn = document.getElementById('avatarBtn');
+  let img = btn.querySelector('img');
+  if (!img) {
+    img = document.createElement('img');
+    btn.appendChild(img);
+  }
+  img.src = url;
+  btn.style.fontSize = '0';
+});
+</script>
+</body>
+</html>
